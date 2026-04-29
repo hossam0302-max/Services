@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام تقديم الخدمات</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #006C37 0%, #009941 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* Shared Styles */
+        .screen {
+            display: none;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .screen.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #006C37;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+
+        label.required::after {
+            content: ' *';
+            color: #e74c3c;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            background: #fafafa;
+            font-family: inherit;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #006C37;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(0, 108, 55, 0.2);
+        }
+
+        input:disabled, select:disabled, textarea:disabled {
+            background: #f5f5f5;
+            color: #888;
+            cursor: not-allowed;
+        }
+
+        .btn-container {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #006C37 0%, #009941 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 108, 55, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #666;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .success-message {
+            display: none;
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: center;
+            border: 1px solid #c3e6cb;
+        }
+
+        .error-message {
+            display: none;
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: center;
+            border: 1px solid #f5c6cb;
+        }
+
+        /* Logo Styles */
+        .logo-container {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 20px;
+            position: relative;
+        }
+
+        .logo-circle {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #006C37 0%, #009941 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(0, 108, 55, 0.3);
+        }
+
+        .logo-inner {
+            width: 75px;
+            height: 75px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+        }
+
+        .logo-icon svg {
+            fill: #006C37;
+        }
+
+        .logo-icon.water svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        .logo-icon.plant svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .logo-icon.env svg {
+            width: 12px;
+            height: 12px;
+        }
+
+        /* Info Card */
+        .info-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+            border-right: 4px solid #006C37;
+        }
+
+        .info-card h3 {
+            color: #006C37;
+            margin-bottom: 15px;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-card h3 svg {
+            width: 24px;
+            height: 24px;
+            fill: #006C37;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .info-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .info-item.full-width {
+            grid-column: span 2;
+        }
+
+        .info-item label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 4px;
+        }
+
+        .info-item span {
+            font-size: 14px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        /* Section Divider */
+        .section-divider {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        .section-divider::before,
+        .section-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #e0e0e0;
+        }
+
+        .section-divider span {
+            color: #006C37;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        /* Captcha Styles */
+        .captcha-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .captcha-box {
+            background: #f5f5f5;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 20px;
+            letter-spacing: 5px;
+            color: #006C37;
+            font-weight: bold;
+            border: 2px dashed #ccc;
+            user-select: none;
+        }
+
+        .captcha-input {
+            flex: 1;
+        }
+
+        .refresh-captcha {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 10px;
+            color: #006C37;
+        }
+
+        .refresh-captcha svg {
+            width: 24px;
+            height: 24px;
+            fill: #006C37;
+        }
+
+        /* Step Indicator */
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .step-number {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #e0e0e0;
+            color: #666;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .step.active .step-number {
+            background: #006C37;
+            color: white;
+        }
+
+        .step.completed .step-number {
+            background: #28a745;
+            color: white;
+        }
+
+        .step-text {
+            font-size: 12px;
+            color: #666;
+            display: none;
+        }
+
+        @media (min-width: 768px) {
+            .step-text {
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- ========== شاشة التحقق من الهوية ========== -->
+    <div id="verificationScreen" class="screen active">
+        <div class="container">
+            <div class="header">
+                <div class="logo-container">
+                    <div class="logo-circle">
+                        <div class="logo-inner">
+                            <div class="logo-content">
+                                <div class="logo-icon water">
+                                    <svg viewBox="0 0 24 24"><path d="M12 2c-5.33 4.55-8 8.48-8 11.8 0 4.98 3.8 8.2 8 8.2s8-3.22 8-8.2c0-3.32-2.67-7.25-8-11.8z"/></svg>
+                                </div>
+                                <div class="logo-icon plant">
+                                    <svg viewBox="0 0 24 24"><path d="M12 22c4.97 0 9-4.03 9-9-4.97 0-9 4.03-9 9zM5.6 10.25c0 1.38 1.12 2.5 2.5 2.5.53 0 1.01-.16 1.42-.44l-.02.19c0 1.38 1.12 2.5 2.5 2.5s2.5-1.12 2.5-2.5l-.02-.19c.4.28.89.44 1.42.44 1.38 0 2.5-1.12 2.5-2.5 0-1-.59-1.85-1.43-2.25.84-.4 1.43-1.25 1.43-2.25 0-1.38-1.12-2.5-2.5-2.5-.53 0-1.01.16-1.42.44l.02-.19C14.5 2.12 13.38 1 12 1S9.5 2.12 9.5 3.5l.02.19c-.4-.28-.89-.44-1.42-.44-1.38 0-2.5 1.12-2.5 2.5 0 1 .59 1.85 1.43 2.25-.84.4-1.43 1.25-1.43 2.25z"/></svg>
+                                </div>
+                                <div class="logo-icon env">
+                                    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93z"/></svg>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <h1>تقديم طلب خدمة</h1>
+                <p>الرجاء إدخال بيانات الهوية للتحقق</p>
+            </div>
+
+            <div class="step-indicator">
+                <div class="step active">
+                    <div class="step-number">1</div>
+                    <span class="step-text">التحقق</span>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <span class="step-text">البيانات</span>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <span class="step-text">التذكرة</span>
+                </div>
+            </div>
+
+            <form id="verificationForm">
+                <div class="form-group">
+                    <label for="identityType" class="required">نوع الهوية</label>
+                    <select id="identityType" name="identityType" required>
+                        <option value="">-- اختر نوع الهوية --</option>
+                        <option value="national_id">هوية وطنية</option>
+                        <option value="iqama">إقامة</option>
+                        <option value="passport">جواز سفر</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="identityNumber" class="required">رقم الهوية</label>
+                    <input type="text" id="identityNumber" name="identityNumber" placeholder="أدخل رقم الهوية" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="captcha" class="required">رمز التحقق</label>
+                    <div class="captcha-container">
+                        <div class="captcha-box" id="captchaDisplay">AB12</div>
+                        <button type="button" class="refresh-captcha" onclick="generateCaptcha()">
+                            <svg viewBox="0 0 24 24"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+                        </button>
+                        <input type="text" id="captcha" class="captcha-input" placeholder="أدخل رمز التحقق" required>
+                    </div>
+                </div>
+
+                <div class="btn-container">
+                    <button type="button" class="btn btn-secondary" onclick="resetForm()">إعادة تعيين</button>
+                    <button type="submit" class="btn btn-primary">التالي</button>
+                </div>
+            </form>
+
+            <div class="error-message" id="verificationError">
+                ❌ رمز التحقق غير صحيح. الرجاء المحاولة مرة أخرى.
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== شاشة بيانات مقدم الطلب ========== -->
+    <div id="applicantDataScreen" class="screen">
+        <div class="container">
+            <div class="header">
+                <div class="logo-container">
+                    <div class="logo-circle">
+                        <div class="logo-inner">
+                            <div class="logo-content">
+                                <div class="logo-icon water">
+                                    <svg viewBox="0 0 24 24"><path d="M12 2c-5.33 4.55-8 8.48-8 11.8 0 4.98 3.8 8.2 8 8.2s8-3.22 8-8.2c0-3.32-2.67-7.25-8-11.8z"/></svg>
+                                </div>
+                                <div class="logo-icon plant">
+                                    <svg viewBox="0 0 24 24"><path d="M12 22c4.97 0 9-4.03 9-9-4.97 0-9 4.03-9 9zM5.6 10.25c0 1.38 1.12 2.5 2.5 2.5.53 0 1.01-.16 1.42-.44l-.02.19c0 1.38 1.12 2.5 2.5 2.5s2.5-1.12 2.5-2.5l-.02-.19c.4.28.89.44 1.42.44 1.38 0 2.5-1.12 2.5-2.5 0-1-.59-1.85-1.43-2.25.84-.4 1.43-1.25 1.43-2.25 0-1.38-1.12-2.5-2.5-2.5-.53 0-1.01.16-1.42.44l.02-.19C14.5 2.12 13.38 1 12 1S9.5 2.12 9.5 3.5l.02.19c-.4-.28-.89-.44-1.42-.44-1.38 0-2.5 1.12-2.5 2.5 0 1 .59 1.85 1.43 2.25-.84.4-1.43 1.25-1.43 2.25z"/></svg>
+                                </div>
+                                <div class="logo-icon env">
+                                    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93z"/></svg>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <h1>بيانات مقدم الطلب</h1>
+                <p>تم التحقق من الهوية بنجاح</p>
+            </div>
+
+            <div class="step-indicator">
+                <div class="step completed">
+                    <div class="step-number">✓</div>
+                    <span class="step-text">التحقق</span>
+                </div>
+                <div class="step active">
+                    <div class="step-number">2</div>
+                    <span class="step-text">البيانات</span>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <span class="step-text">التذكرة</span>
+                </div>
+            </div>
+
+            <div class="info-card">
+                <h3>
+                    <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                    بيانات الهوية
+                </h3>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <label>رقم بطاقة الأحوال</label>
+                        <span id="displayCivilId">1098745632</span>
+                    </div>
+                    <div class="info-item">
+                        <label>نوع الهوية</label>
+                        <span id="displayIdentityType">هوية وطنية</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-card">
+                <h3>
+                    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+                    البيانات الشخصية
+                </h3>
+                <div class="info-grid">
+                    <div class="info-item full-width">
+                        <label>الاسم</label>
+                        <span id="displayName">أحمد محمد علي</span>
+                    </div>
+                    <div class="info-item">
+                        <label>رقم التواصل</label>
+                        <span id="displayPhone">0551234567</span>
+                    </div>
+                    <div class="info-item">
+                        <label>البريد الإلكتروني</label>
+                        <span id="displayEmail"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="7011181d1514301508111d001c155e131f1d">[email&#160;protected]</a></span>
+                    </div>
+                    <div class="info-item full-width">
+                        <label>العنوان الوطني</label>
+                        <span id="displayAddress">الرياض، حي العليا، شارع الأمير محمد بن سلمان</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="btn-container">
+                <button type="button" class="btn btn-secondary" onclick="showScreen('verificationScreen')">السابق</button>
+                <button type="button" class="btn btn-primary" onclick="showScreen('ticketDataScreen')">التالي</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== شاشة بيانات التذكرة ========== -->
+    <div id="ticketDataScreen" class="screen">
+        <div class="container">
+            <div class="header">
+                <div class="logo-container">
+                    <div class="logo-circle">
+                        <div class="logo-inner">
+                            <div class="logo-content">
+                                <div class="logo-icon water">
+                                    <svg viewBox="0 0 24 24"><path d="M12 2c-5.33 4.55-8 8.48-8 11.8 0 4.98 3.8 8.2 8 8.2s8-3.22 8-8.2c0-3.32-2.67-7.25-8-11.8z"/></svg>
+                                </div>
+                                <div class="logo-icon plant">
+                                    <svg viewBox="0 0 24 24"><path d="M12 22c4.97 0 9-4.03 9-9-4.97 0-9 4.03-9 9zM5.6 10.25c0 1.38 1.12 2.5 2.5 2.5.53 0 1.01-.16 1.42-.44l-.02.19c0 1.38 1.12 2.5 2.5 2.5s2.5-1.12 2.5-2.5l-.02-.19c.4.28.89.44 1.42.44 1.38 0 2.5-1.12 2.5-2.5 0-1-.59-1.85-1.43-2.25.84-.4 1.43-1.25 1.43-2.25 0-1.38-1.12-2.5-2.5-2.5-.53 0-1.01.16-1.42.44l.02-.19C14.5 2.12 13.38 1 12 1S9.5 2.12 9.5 3.5l.02.19c-.4-.28-.89-.44-1.42-.44-1.38 0-2.5 1.12-2.5 2.5 0 1 .59 1.85 1.43 2.25-.84.4-1.43 1.25-1.43 2.25z"/></svg>
+                                </div>
+                                <div class="logo-icon env">
+                                    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93z"/></svg>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <h1>بيانات التذكرة</h1>
+                <p>الرجاء اختيار نوع الخدمة وإدخال تفاصيل التذكرة</p>
+            </div>
+
+            <div class="step-indicator">
+                <div class="step completed">
+                    <div class="step-number">✓</div>
+                    <span class="step-text">التحقق</span>
+                </div>
+                <div class="step completed">
+                    <div class="step-number">✓</div>
+                    <span class="step-text">البيانات</span>
+                </div>
+                <div class="step active">
+                    <div class="step-number">3</div>
+                    <span class="step-text">التذكرة</span>
+                </div>
+            </div>
+
+            <form id="ticketForm">
+                <div class="form-group">
+                    <label for="mainType" class="required">النوع الرئيسي</label>
+                    <select id="mainType" name="mainType" required onchange="updateSubTypes()">
+                        <option value="">-- اختر النوع الرئيسي --</option>
+                        <option value="agricultural">خدمات زراعية</option>
+                        <option value="water">خدمات المياه</option>
+                        <option value="environmental">خدمات بيئية</option>
+                        <option value="animal">خدمات الثروة الحيوانية</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="subType" class="required">النوع الفعلي</label>
+                    <select id="subType" name="subType" required disabled>
+                        <option value="">-- اختر النوع الفعلي --</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="region" class="required">المنطقة</label>
+                    <select id="region" name="region" required>
+                        <option value="">-- اختر المنطقة --</option>
+                        <option value="riyadh">منطقة الرياض</option>
+                        <option value="makkah">منطقة مكة المكرمة</option>
+                        <option value="madinah">منطقة المدينة المنورة</option>
+                        <option value="eastern">المنطقة الشرقية</option>
+                        <option value="qassim">منطقة القصيم</option>
+                        <option value="asir">منطقة عسير</option>
+                        <option value="tabuk">منطقة تبوك</option>
+                        <option value="hail">منطقة حائل</option>
+                        <option value="northern">منطقة الحدود الشمالية</option>
+                        <option value="jazan">منطقة جازان</option>
+                        <option value="najran">منطقة نجران</option>
+                        <option value="bahah">منطقة الباحة</option>
+                        <option value="jawf">منطقة الجوف</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="description" class="required">وصف التذكرة</label>
+                    <textarea id="description" name="description" placeholder="أدخل وصف تفصيلي للمشكلة أو الطلب..." required></textarea>
+                </div>
+
+                <div class="btn-container">
+                    <button type="button" class="btn btn-secondary" onclick="showScreen('applicantDataScreen')">السابق</button>
+                    <button type="button" class="btn btn-primary" onclick="resetAll()">إرسال الطلب</button>
+                </div>
+            </form>
+
+            <div class="success-message" id="successMessage">
+                ✓ تم إرسال طلبك بنجاح! رقم التذكرة: #<span id="ticketNumber">12345</span>
+            </div>
+        </div>
+    </div>
+
+    <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+        // متغيرات عامة
+        let currentCaptcha = '';
+
+        // بيانات وهمية للم演示
+        const mockApplicantData = {
+            national_id: {
+                civilId: '1098745632',
+                name: 'أحمد محمد علي',
+                phone: '0551234567',
+                email: 'ahmed@example.com',
+                address: 'الرياض، حي العليا، شارع الأمير محمد بن سلمان',
+                typeName: 'هوية وطنية'
+            },
+            iqama: {
+                civilId: '2098745632',
+                name: 'محمد أحمد سالم',
+                phone: '0559876543',
+                email: 'mohammed@example.com',
+                address: 'جدة، حي الروضة، شارع الأمير سلطان',
+                typeName: 'إقامة'
+            },
+            passport: {
+                civilId: 'PB1234567',
+                name: 'John Smith',
+                phone: '0555555555',
+                email: 'john@example.com',
+                address: 'الدمام، حي الشاطئ، شارع الخليج',
+                typeName: 'جواز سفر'
+            }
+        };
+
+        // أنواع فرعية لكل نوع رئيسي
+        const subTypesData = {
+            agricultural: [
+                { value: 'planting', label: 'خدمات زراعية - زراعة' },
+                { value: 'harvesting', label: 'خدمات زراعية - حصاد' },
+                { value: 'pest_control', label: 'خدمات زراعية - مكافحة الآفات' },
+                { value: 'irrigation', label: 'خدمات زراعية - ري' }
+            ],
+            water: [
+                { value: 'supply', label: 'خدمات المياه -supply' },
+                { value: 'quality', label: 'خدمات المياه - جودة المياه' },
+                { value: 'networks', label: 'خدمات المياه - الشبكات' },
+                { value: 'desalination', label: 'خدمات المياه -تحلية' }
+            ],
+            environmental: [
+                { value: 'pollution', label: 'خدمات بيئية - التلوث' },
+                { value: 'waste', label: 'خدمات بيئية - النفايات' },
+                { value: 'conservation', label: 'خدمات بيئية - الحفاظ' },
+                { value: 'awareness', label: 'خدمات بيئية - التوعية' }
+            ],
+            animal: [
+                { value: 'health', label: 'خدمات الثروة الحيوانية - الصحة' },
+                { value: 'breeding', label: 'خدمات الثروة الحيوانية - التربية' },
+                { value: 'vaccination', label: 'خدمات الثروة الحيوانية - التطعيم' },
+                { value: 'nutrition', label: 'خدمات الثروة الحيوانية - التغذية' }
+            ]
+        };
+
+        // دالة لتبديل الشاشات
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        // دالة إعادة تعيين النموذج
+        function resetForm() {
+            document.getElementById('verificationForm').reset();
+            document.getElementById('verificationError').style.display = 'none';
+            generateCaptcha();
+        }
+
+        // دالة إعادة تعيين جميع النماذج
+        function resetAll() {
+            const ticketNumber = Math.floor(Math.random() * 90000) + 10000;
+            document.getElementById('ticketNumber').textContent = ticketNumber;
+            document.getElementById('successMessage').style.display = 'block';
+
+            setTimeout(() => {
+                if (confirm('تم إرسال طلبك بنجاح! رقم التذكرة: ' + ticketNumber + '\n\nهل تريد تقديم طلب جديد؟')) {
+                    document.getElementById('verificationForm').reset();
+                    document.getElementById('ticketForm').reset();
+                    document.getElementById('successMessage').style.display = 'none';
+                    document.getElementById('subType').innerHTML = '<option value="">-- اختر النوع الفعلي --</option>';
+                    document.getElementById('subType').disabled = true;
+                    showScreen('verificationScreen');
+                    generateCaptcha();
+                }
+            }, 1000);
+        }
+
+        // دالة لتوليد رمز التحقق
+        function generateCaptcha() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let captcha = '';
+            for (let i = 0; i < 4; i++) {
+                captcha += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            currentCaptcha = captcha;
+            document.getElementById('captchaDisplay').textContent = captcha;
+        }
+
+        // دالة لتحديث الأنواع الفرعية
+        function updateSubTypes() {
+            const mainType = document.getElementById('mainType').value;
+            const subTypeSelect = document.getElementById('subType');
+
+            subTypeSelect.innerHTML = '<option value="">-- اختر النوع الفعلي --</option>';
+
+            if (mainType && subTypesData[mainType]) {
+                subTypesData[mainType].forEach(subType => {
+                    const option = document.createElement('option');
+                    option.value = subType.value;
+                    option.textContent = subType.label;
+                    subTypeSelect.appendChild(option);
+                });
+                subTypeSelect.disabled = false;
+            } else {
+                subTypeSelect.disabled = true;
+            }
+        }
+
+        // معالجة نموذج التحقق
+        document.getElementById('verificationForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const identityType = document.getElementById('identityType').value;
+            const identityNumber = document.getElementById('identityNumber').value;
+            const captchaInput = document.getElementById('captcha').value.toUpperCase();
+
+            // التحقق من رمز CAPTCHA
+            if (captchaInput !== currentCaptcha) {
+                document.getElementById('verificationError').style.display = 'block';
+                generateCaptcha();
+                return;
+            }
+
+            document.getElementById('verificationError').style.display = 'none';
+
+            // عرض البيانات الوهمية
+            const data = mockApplicantData[identityType] || mockApplicantData.national_id;
+
+            document.getElementById('displayCivilId').textContent = data.civilId;
+            document.getElementById('displayIdentityType').textContent = data.typeName;
+            document.getElementById('displayName').textContent = data.name;
+            document.getElementById('displayPhone').textContent = data.phone;
+            document.getElementById('displayEmail').textContent = data.email;
+            document.getElementById('displayAddress').textContent = data.address;
+
+            // الانتقال للشاشة التالية
+            showScreen('applicantDataScreen');
+        });
+
+        // معالجة نموذج التذكرة
+        document.getElementById('ticketForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const ticketNumber = Math.floor(Math.random() * 90000) + 10000;
+            document.getElementById('ticketNumber').textContent = ticketNumber;
+            document.getElementById('successMessage').style.display = 'block';
+
+            // إخفاء النموذج وإظهار رسالة النجاح
+            setTimeout(() => {
+                alert('تم إرسال طلبك بنجاح! رقم التذكرة: ' + ticketNumber);
+                location.reload();
+            }, 2000);
+        });
+
+        // توليد رمز التحقق عند تحميل الصفحة
+        generateCaptcha();
+    </script>
+</body>
+</html>
